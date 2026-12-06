@@ -1,0 +1,9 @@
+{
+  "name": "Central AI",
+  "short_name": "Central AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "A local-first shared memory workspace and AI Council."
+}

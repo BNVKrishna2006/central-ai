@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Central AI</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--text:#eef4ff;--muted:#9fb0c7;--line:#26364c;--accent:#8b9cff;--good:#55d6a2;--danger:#ff7c89}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1220,#101b2c);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1220ee;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px max(16px,calc((100vw - 1100px)/2));display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--accent)}.sub{font-size:12px;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:20px 16px 90px}.nav{display:flex;gap:8px;overflow:auto;padding:4px 0 16px}.nav button{white-space:nowrap}
+button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:11px;font-weight:650;cursor:pointer}
+button.primary{background:var(--accent);color:#101827;border-color:transparent}button.danger{color:var(--danger)}button.active{border-color:var(--accent);background:#293553}
+.panel{background:linear-gradient(180deg,#142136,#111c2c);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 10px 30px #0002}
+h1{font-size:27px;margin:0 0 5px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 7px}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{padding:16px;background:var(--panel2);border:1px solid var(--line);border-radius:14px}.stat b{font-size:25px;display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+input,select,textarea{width:100%;background:#0c1625;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;margin:5px 0 10px}
+textarea{min-height:100px;resize:vertical}label{font-size:12px;color:var(--muted);display:block}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{padding:13px;border:1px solid var(--line);border-radius:13px;margin:9px 0;background:#101b2b}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#263552;color:#cdd8ff;font-size:11px;margin:2px}
+.hidden{display:none!important}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b1523;padding:12px;border-radius:10px;color:#c9d8ed}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:650px){.grid{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}main{padding-top:14px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">✦ Central <span>AI</span></div><div class="sub">Your independent memory workspace</div></div><div class="tiny" id="saveState">Saved on this device</div></header>
+<main>
+<section class="panel">
+ <div class="row between"><div><h1 id="pageTitle">Your AI memory, together.</h1><div class="muted">A private starter hub for memories, projects and AI Council work.</div></div><span class="tag">MVP · Local-first</span></div>
+ <div class="grid" style="margin-top:16px">
+  <div class="stat"><b id="memCount">0</b><span class="muted">Memories</span></div>
+  <div class="stat"><b id="projectCount">0</b><span class="muted">Projects</span></div>
+  <div class="stat"><b>3</b><span class="muted">AI slots</span></div>
+ </div>
+</section>
+<nav class="nav">
+ <button class="active" data-tab="home">Overview</button><button data-tab="memories">Memories</button><button data-tab="projects">Projects</button><button data-tab="capture">Capture</button><button data-tab="council">AI Council</button><button data-tab="backup">Backup & setup</button>
+</nav>
+
+<section id="home" class="tab">
+ <div class="panel"><h2>Start here</h2><p class="muted">Add a useful fact once, then copy relevant context into ChatGPT, Claude or Gemini. This first version stores data in this browser only.</p><div class="row"><button class="primary" onclick="showTab('memories')">＋ Add a memory</button><button onclick="showTab('council')">Open AI Council</button></div></div>
+ <div class="panel"><h2>Recent memories</h2><div id="recentMem"></div></div>
+ <div class="panel"><h2>Active projects</h2><div id="recentProjects"></div></div>
+ <div class="panel"><h2>How to use it with your AIs</h2><ol class="muted"><li>Keep durable facts and preferences in Memories.</li><li>Use Capture to review a conversation and save selected facts.</li><li>Copy a context pack before starting a chat in another AI.</li><li>Paste each AI's response into AI Council to compare them.</li></ol></div>
+</section>
+
+<section id="memories" class="tab hidden">
+ <div class="panel"><div class="row between"><h2>Memory library</h2><button class="primary" onclick="newMemory()">＋ New memory</button></div><input id="memSearch" placeholder="Search memories…" oninput="renderMemories()"><div id="memoryList"></div></div>
+ <div class="panel hidden" id="memoryEditor"><h2 id="memEditorTitle">Add memory</h2><input type="hidden" id="memId">
+ <label>Memory</label><textarea id="memValue" placeholder="Example: I prefer concise explanations."></textarea>
+ <div class="formgrid"><div><label>Category</label><select id="memCategory"><option>Personal</option><option>Education</option><option>Preferences</option><option>Projects</option><option>Knowledge</option><option>Temporary</option></select></div><div><label>Source</label><select id="memSource"><option>User</option><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>Imported</option></select></div></div>
+ <label>Tags (comma separated)</label><input id="memTags" placeholder="study, preference"><div class="row"><button class="primary" onclick="saveMemory()">Save memory</button><button onclick="closeEditor()">Cancel</button></div></div>
+</section>
+
+<section id="projects" class="tab hidden">
+ <div class="panel"><div class="row between"><h2>Projects</h2><button class="primary" onclick="newProject()">＋ New project</button></div><div id="projectList"></div></div>
+ <div class="panel hidden" id="projectEditor"><h2 id="projectEditorTitle">New project</h2><input type="hidden" id="projectId">
+ <label>Project name</label><input id="projectName" placeholder="Central AI"><label>Description</label><textarea id="projectDesc"></textarea>
+ <div class="formgrid"><div><label>Status</label><select id="projectStatus"><option>Planning</option><option>In progress</option><option>On hold</option><option>Completed</option></select></div><div><label>Priority</label><select id="projectPriority"><option>Normal</option><option>High</option><option>Low</option></select></div></div>
+ <label>Next step</label><input id="projectNext" placeholder="Build the memory manager"><div class="row"><button class="primary" onclick="saveProject()">Save project</button><button onclick="closeProjectEditor()">Cancel</button></div></div>
+</section>
+
+<section id="capture" class="tab hidden">
+ <div class="panel"><h2>Conversation capture</h2><p class="muted">Paste a chat or summary. The local extractor suggests candidate facts using simple patterns; it does not call an AI or pretend to understand everything. Review before saving.</p>
+ <label>Provider</label><select id="captureSource"><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>Other</option></select>
+ <label>Paste conversation or summary</label><textarea id="captureText" style="min-height:180px" placeholder="Paste useful conversation text here…"></textarea>
+ <button class="primary" onclick="extractCandidates()">Find possible memories</button><div id="candidateList"></div></div>
+</section>
+
+<section id="council" class="tab hidden">
+ <div class="panel"><h2>AI Council workspace</h2><p class="muted">Use your own free/paid AI app manually for now. API connections are not configured, and no AI responses are fabricated here.</p>
+ <label>Task / question</label><textarea id="councilTask" placeholder="What should the council evaluate?"></textarea><div class="row"><button onclick="copyTask()">Copy task</button><button onclick="copyContext()">Copy memory context</button></div></div>
+ <div class="formgrid">
+  <div class="panel"><h3>ChatGPT response</h3><textarea id="respGPT" placeholder="Paste ChatGPT's answer…"></textarea></div>
+  <div class="panel"><h3>Claude response</h3><textarea id="respClaude" placeholder="Paste Claude's answer…"></textarea></div>
+  <div class="panel"><h3>Gemini response</h3><textarea id="respGemini" placeholder="Paste Gemini's answer…"></textarea></div>
+  <div class="panel"><h3>Final synthesis</h3><textarea id="respFinal" placeholder="Your final decision / synthesis…"></textarea><button class="primary" onclick="saveCouncil()">Save council session</button></div>
+ </div>
+ <div class="panel"><h2>Saved council sessions</h2><div id="councilHistory"></div></div>
+</section>
+
+<section id="backup" class="tab hidden">
+ <div class="panel"><h2>Backup & portability</h2><p class="muted">Export regularly. Browser storage can be cleared by the device or browser.</p><div class="row"><button class="primary" onclick="exportJSON()">Export full backup (JSON)</button><button onclick="exportCSV()">Export memories (CSV)</button></div>
+ <label style="margin-top:16px">Import backup JSON</label><input type="file" id="importFile" accept=".json,application/json"><button onclick="importJSON()">Import backup</button></div>
+ <div class="panel"><h2>Provider connections</h2><div class="item"><b>ChatGPT</b> <span class="tag">Not connected</span><p class="tiny">Use copy/paste for now. API or supported connector integration can be added later.</p></div><div class="item"><b>Claude</b> <span class="tag">Not connected</span><p class="tiny">No API key is requested or stored in this MVP.</p></div><div class="item"><b>Gemini</b> <span class="tag">Not connected</span><p class="tiny">No API key is requested or stored in this MVP.</p></div></div>
+ <div class="panel"><h2>Privacy & storage</h2><p class="muted">Current MVP data stays in this browser's local storage on this device. It does not sync to another phone or computer and does not automatically read conversations from ChatGPT, Claude or Gemini. Do not use a shared/public device for private information. Export a backup before clearing browser data.</p><button class="danger" onclick="clearAll()">Delete all local data</button></div>
+</section>
+<footer>Central AI · Free local-first MVP · Your data stays in this browser</footer>
+</main>
+<script>
+const KEY='central-ai-v1';
+let db={memories:[],projects:[],sessions:[]};
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x}}catch(e){}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));document.getElementById('saveState').textContent='Saved on this device';refresh()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));document.getElementById('pageTitle').textContent=({home:'Your AI memory, together.',memories:'Memory library',projects:'Your projects',capture:'Capture useful context',council:'AI Council',backup:'Backup and connections'})[id];refresh()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function refresh(){document.getElementById('memCount').textContent=db.memories.length;document.getElementById('projectCount').textContent=db.projects.length;renderMemories();renderProjects();renderHome();renderSessions()}
+function renderHome(){document.getElementById('recentMem').innerHTML=db.memories.slice(-4).reverse().map(m=>`<div class="item"><span class="tag">${esc(m.category)}</span> ${esc(m.value)}</div>`).join('')||'<div class="empty">No memories yet. Add your first one.</div>';document.getElementById('recentProjects').innerHTML=db.projects.slice(0,4).map(p=>`<div class="item"><b>${esc(p.name)}</b><span class="tag">${esc(p.status)}</span><div class="tiny">${esc(p.next||'No next step set')}</div></div>`).join('')||'<div class="empty">No projects yet.</div>'}
+function renderMemories(){const q=(document.getElementById('memSearch')?.value||'').toLowerCase();let a=db.memories.filter(m=>(m.value+' '+m.category+' '+(m.tags||[]).join(' ')).toLowerCase().includes(q));document.getElementById('memoryList').innerHTML=a.slice().reverse().map(m=>`<div class="item"><div class="row between"><span class="tag">${esc(m.category)}</span><span class="tiny">${esc(m.source||'User')}</span></div><p>${esc(m.value)}</p><div class="tiny">${(m.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')} · ${new Date(m.updated).toLocaleDateString()}</div><div class="row" style="margin-top:8px"><button onclick="editMemory('${m.id}')">Edit</button><button class="danger" onclick="deleteMemory('${m.id}')">Delete</button></div></div>`).join('')||'<div class="empty">No matching memories.</div>'}
+function newMemory(){document.getElementById('memoryEditor').classList.remove('hidden');document.getElementById('memEditorTitle').textContent='Add memory';['memId','memValue','memTags'].forEach(i=>document.getElementById(i).value='');document.getElementById('memCategory').value='Personal';document.getElementById('memSource').value='User'}
+function editMemory(id){let m=db.memories.find(x=>x.id===id);if(!m)return;newMemory();document.getElementById('memEditorTitle').textContent='Edit memory';document.getElementById('memId').value=id;document.getElementById('memValue').value=m.value;document.getElementById('memCategory').value=m.category;document.getElementById('memSource').value=m.source;document.getElementById('memTags').value=(m.tags||[]).join(', ')}
+function closeEditor(){document.getElementById('memoryEditor').classList.add('hidden')}
+function saveMemory(){let value=document.getElementById('memValue').value.trim();if(!value)return alert('Enter a memory first.');let id=document.getElementById('memId').value,old=db.memories.find(x=>x.id===id);let m={id:id||uid(),value,category:document.getElementById('memCategory').value,source:document.getElementById('memSource').value,tags:document.getElementById('memTags').value.split(',').map(x=>x.trim()).filter(Boolean),created:old?.created||Date.now(),updated:Date.now()};if(old)db.memories=db.memories.map(x=>x.id===id?m:x);else db.memories.push(m);closeEditor();persist()}
+function deleteMemory(id){if(confirm('Delete this memory?')){db.memories=db.memories.filter(x=>x.id!==id);persist()}}
+function newProject(){document.getElementById('projectEditor').classList.remove('hidden');document.getElementById('projectEditorTitle').textContent='New project';['projectId','projectName','projectDesc','projectNext'].forEach(i=>document.getElementById(i).value='')}
+function closeProjectEditor(){document.getElementById('projectEditor').classList.add('hidden')}
+function saveProject(){let name=document.getElementById('projectName').value.trim();if(!name)return alert('Enter a project name.');let id=document.getElementById('projectId').value,old=db.projects.find(x=>x.id===id);let p={id:id||uid(),name,desc:document.getElementById('projectDesc').value,status:document.getElementById('projectStatus').value,priority:document.getElementById('projectPriority').value,next:document.getElementById('projectNext').value,updated:Date.now(),created:old?.created||Date.now()};if(old)db.projects=db.projects.map(x=>x.id===id?p:x);else db.projects.push(p);closeProjectEditor();persist()}
+function renderProjects(){document.getElementById('projectList').innerHTML=db.projects.slice().reverse().map(p=>`<div class="item"><div class="row between"><b>${esc(p.name)}</b><span class="tag">${esc(p.status)}</span></div><p class="muted">${esc(p.desc)}</p><div class="tiny">Priority: ${esc(p.priority)} · Next: ${esc(p.next||'Not set')}</div><div class="row" style="margin-top:8px"><button onclick="editProject('${p.id}')">Edit</button><button class="danger" onclick="deleteProject('${p.id}')">Delete</button></div></div>`).join('')||'<div class="empty">No projects yet.</div>'}
+function editProject(id){let p=db.projects.find(x=>x.id===id);if(!p)return;newProject();document.getElementById('projectEditorTitle').textContent='Edit project';document.getElementById('projectId').value=id;document.getElementById('projectName').value=p.name;document.getElementById('projectDesc').value=p.desc;document.getElementById('projectStatus').value=p.status;document.getElementById('projectPriority').value=p.priority;document.getElementById('projectNext').value=p.next}
+function deleteProject(id){if(confirm('Delete project?')){db.projects=db.projects.filter(x=>x.id!==id);persist()}}
+function extractCandidates(){let t=document.getElementById('captureText').value.trim();if(!t)return alert('Paste a conversation first.');let lines=t.split(/\n+/).map(x=>x.trim()).filter(x=>x.length>20);let candidates=lines.filter(x=>/\b(i am|i'm|my |i prefer|i like|i dislike|i don't|i do not|i study|i joined|i bought|my goal|remember that|from now)\b/i.test(x)).slice(0,25);if(!candidates.length)candidates=lines.slice(0,10);document.getElementById('candidateList').innerHTML='<h3 style="margin-top:18px">Review suggested memories</h3><p class="tiny">Suggestions are pattern-based. Select only accurate, useful facts.</p>'+candidates.map((x,i)=>`<div class="item"><label><input type="checkbox" style="width:auto;margin-right:8px" id="cand${i}" checked>Save this</label><textarea id="candtext${i}">${esc(x)}</textarea></div>`).join('')+`<button class="primary" onclick="saveCandidates(${candidates.length})">Save selected memories</button>`}
+function saveCandidates(n){let count=0;for(let i=0;i<n;i++){let c=document.getElementById('cand'+i),v=document.getElementById('candtext'+i).value.trim();if(c.checked&&v){db.memories.push({id:uid(),value:v,category:'Knowledge',source:document.getElementById('captureSource').value,tags:['captured'],created:Date.now(),updated:Date.now()});count++}}persist();document.getElementById('candidateList').innerHTML=`<div class="item">Saved ${count} selected memories. You can edit their categories in the Memory library.</div>`}
+function copyTask(){let t=document.getElementById('councilTask').value;if(!t)return alert('Write a task first.');navigator.clipboard.writeText(t).then(()=>alert('Task copied.'))}
+function contextText(){return 'CENTRAL AI — SHARED CONTEXT\\n'+db.memories.map(m=>'- ['+m.category+'] '+m.value).join('\\n')}
+function copyContext(){navigator.clipboard.writeText(contextText()).then(()=>alert('Memory context copied.'))}
+function saveCouncil(){let task=document.getElementById('councilTask').value.trim();if(!task)return alert('Enter the task.');db.sessions.unshift({id:uid(),task,gpt:respGPT.value,claude:respClaude.value,gemini:respGemini.value,final:respFinal.value,date:Date.now()});persist();alert('Council session saved.')}
+function renderSessions(){document.getElementById('councilHistory').innerHTML=db.sessions.map(s=>`<div class="item"><b>${esc(s.task)}</b><div class="tiny">${new Date(s.date).toLocaleString()}</div><details><summary>View responses and synthesis</summary><h3>ChatGPT</h3><pre>${esc(s.gpt)}</pre><h3>Claude</h3><pre>${esc(s.claude)}</pre><h3>Gemini</h3><pre>${esc(s.gemini)}</pre><h3>Final</h3><pre>${esc(s.final)}</pre></details></div>`).join('')||'<div class="empty">No saved council sessions.</div>'}
+function exportJSON(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});download(blob,'central-ai-backup.json')}
+function exportCSV(){let rows=[['memory','category','source','tags'],...db.memories.map(m=>[m.value,m.category,m.source,(m.tags||[]).join(';')])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download(new Blob([csv],{type:'text/csv'}),'central-ai-memories.csv')}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function importJSON(){let f=document.getElementById('importFile').files[0];if(!f)return alert('Choose a JSON backup.');let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.memories)||!Array.isArray(x.projects))throw Error();if(confirm('Replace current local data with this backup?')){db={memories:x.memories,projects:x.projects,sessions:x.sessions||[]};persist();alert('Backup imported.')}}catch(e){alert('That file is not a valid Central AI backup.')}};r.readAsText(f)}
+function clearAll(){if(confirm('Permanently delete all Central AI data stored in this browser? Export a backup first if needed.')){db={memories:[],projects:[],sessions:[]};persist()}}
+load();refresh();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
